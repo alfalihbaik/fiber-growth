@@ -10,13 +10,19 @@ project = Transformer.from_crs(4326, 32749, always_xy=True).transform
 
 def network_distances(cells, payload):
     data = json.loads(payload)
-    if data.get("type") != "FeatureCollection" or not data.get("features"):
+    if not isinstance(data, dict) or not isinstance(data.get("features"), list) or data.get("type") != "FeatureCollection" or not data.get("features"):
         raise ValueError("Upload GeoJSON FeatureCollection berisi aset.")
     if "crs" in data:
         raise ValueError("GeoJSON harus menggunakan WGS84 tanpa CRS alternatif.")
     geoms=[]
     for f in data["features"]:
-        g=shape(f["geometry"])
+        if not isinstance(f, dict) or f.get("type") != "Feature" or not isinstance(f.get("geometry"), dict):
+            raise ValueError("Format fitur aset tidak valid.")
+        from shapely.errors import GEOSException
+        try:
+            g = shape(f["geometry"])
+        except (AttributeError, IndexError, TypeError, ValueError, KeyError, GEOSException) as exc:
+            raise ValueError("Geometri aset tidak valid.") from exc
         if g.geom_type not in ("Point","MultiPoint","LineString","MultiLineString"):
             raise ValueError("Gunakan garis fiber atau titik POP/OLT saja.")
         if g.is_empty or not g.is_valid:

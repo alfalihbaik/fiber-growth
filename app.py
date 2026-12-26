@@ -16,11 +16,18 @@ st.caption("Screening area untuk survei ekspansi; bukan desain jaringan atau pre
 with st.sidebar:
     st.header("Snapshot data")
     demo = st.toggle("Mode demo UAS (18 kecamatan)", value=True)
-    source = None if demo else st.file_uploader("CSV H3 hasil pipeline", type="csv")
-    if not demo and source is None:
+    pilot = Path("data/processed/boyolali.audit.csv")
+    local = not demo and pilot.exists() and st.checkbox("Pilot Boyolali · audit lokal", value=True)
+    source = None if demo or local else st.file_uploader("CSV H3 hasil pipeline", type="csv")
+    if not demo and not local and source is None:
         st.info("Siapkan dataset dengan python -m fibergrowth.ingest. Lihat docs/DATA.md.")
         st.stop()
-    payload = Path("data/demo_kecamatan.csv").read_bytes() if demo else source.getvalue()
+    payload = Path("data/demo_kecamatan.csv").read_bytes() if demo else (pilot.read_bytes() if local else source.getvalue())
+    if local:
+        report = pilot.with_suffix(".qa.json")
+        if not report.exists() or json.loads(report.read_text()).get("snapshot_sha256") != hashlib.sha256(payload).hexdigest():
+            st.error("Snapshot tidak cocok dengan laporan QA. Jalankan ulang ingest.")
+            st.stop()
     st.caption("Snapshot SHA256: "+hashlib.sha256(payload).hexdigest()[:16])
     mode=st.radio("Mode analisis", ["Greenfield","Existing-network"])
     assets=None
@@ -36,12 +43,22 @@ with st.sidebar:
 if demo:
     st.warning("DEMO — angka contoh belum divalidasi; bukan data lapangan.")
 else:
-    st.info("Data unggahan belum otomatis disertifikasi. Periksa sumber, izin dan laporan QA pipeline.")
+    if not local: st.info("Data unggahan belum otomatis disertifikasi. Periksa sumber, izin dan laporan QA pipeline.")
 @st.cache_data
 def fit_snapshot(payload,demo):
-    return analyze(pd.read_csv(io.BytesIO(payload), dtype={"h3_id":str,"kode_kecamatan":str}),demo=demo)
+    frame = pd.read_csv(io.BytesIO(payload), dtype={"h3_id":str,"kode_kecamatan":str})
+    if not demo and "h3_id" in frame:
+        import h3
+        if not all(isinstance(x, str) and h3.is_valid_cell(x) and h3.get_resolution(x) == 8
+                   for x in frame.h3_id):
+            raise ValueError("Gunakan ID H3 resolusi 8 yang valid.")
+    return analyze(frame, demo=demo)
 try:
     result=fit_snapshot(payload,demo)
+    if local or ("audit_only" in result.cells and result.cells.audit_only.astype(str).str.lower().ne("false").any()):
+        st.warning("AUDIT • Belum untuk keputusan ISP. Cakupan bangunan belum terverifikasi.")
+        if local:
+            st.caption("WorldPop 2025 R2025A α · Batas, bangunan dan jalan © OpenStreetMap contributors, ODbL 01-12-2026. Sel tanpa bangunan terpetakan dikeluarkan.")
     distances=network_distances(result.cells,assets.getvalue()) if assets else None
     ranked=rank(result.cells,distances,radius,weight)
 except (ValueError,TypeError,KeyError,OSError) as e:
@@ -66,7 +83,8 @@ with maptab:
         folium.GeoJson(json.loads(assets.getvalue()),name="Jaringan eligible",style_function=lambda _:{"color":"#2563eb","weight":3}).add_to(m)
     if not demo and len(shown):
         gj=polygons(shown)
-        folium.GeoJson(gj,style_function=lambda f:{"fillColor":palette.get(f["properties"]["priority"],"#64748b"),"color":"#475569","weight":.5,"fillOpacity":.65},tooltip=folium.GeoJsonTooltip(fields=["h3_id","priority","market_score","rank_score"])).add_to(m)
+        m.fit_bounds([[shown.lat.min(), shown.lon.min()], [shown.lat.max(), shown.lon.max()]], max_zoom=14)
+        folium.GeoJson(gj,style_function=lambda f:{"fillColor":palette.get(f["properties"]["priority"],"#64748b"),"color":"#475569","weight":.5,"fillOpacity":.65},tooltip=folium.GeoJsonTooltip(fields=["h3_id","priority","market_score","rank_score","reason"])).add_to(m)
     elif demo:
         for _,r in shown.dropna(subset=["lat","lon"]).iterrows():
             label=html.escape(str(r.kecamatan))+" — "+html.escape(str(r.priority))
@@ -74,7 +92,7 @@ with maptab:
     st_folium(m,height=520,use_container_width=True,returned_objects=[])
     st.caption("Hijau: prioritas survei · Kuning: menengah · Oranye: rendah · Abu-abu: tidak diranking / di luar radius.")
     if assets: st.caption("Jarak garis lurus ke aset eligible; bukan panjang rute konstruksi atau kapasitas.")
-    cols=[x for x in ["rank","h3_id","kecamatan","kab_kota","cluster_id","population_est","building_count_est","jumlah_kk","market_score","distance_m","network_score","rank_score","priority"] if x in shown]
+    cols=[x for x in ["rank","h3_id","kecamatan","kab_kota","cluster_id","population_est","building_count_est","jumlah_kk","market_score","distance_m","network_score","rank_score","priority","reason"] if x in shown]
     st.dataframe(shown[cols],use_container_width=True,hide_index=True)
 with modeltab:
     st.caption("Model dilatih pada snapshot lengkap; filter peta tidak mengubah model atau urutan ranking.")
@@ -91,4 +109,4 @@ with datatab:
         result.metrics.to_excel(writer,index=False,sheet_name="evaluasi")
     st.download_button("Export Excel",b.getvalue(),"fibergrowth.xlsx")
     if not demo:
-        st.download_button("Export GeoJSON",json.dumps(polygons(shown),allow_nan=False),"fibergrowth.geojson","application/geo+json")
+        st.download_button("Export GeoJSON",json.dumps(gj if len(shown) else polygons(shown),allow_nan=False),"fibergrowth.geojson","application/geo+json")

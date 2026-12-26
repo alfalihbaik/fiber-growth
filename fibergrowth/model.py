@@ -38,6 +38,10 @@ def analyze(frame, demo=False, k=None):
     valid &= (df[list(set(features) | set(weights))] >= 0).all(axis=1)
     valid &= df.lat.between(-90, 90) & df.lon.between(-180,180)
     if not demo:
+        if "cell_fraction" in df:
+            valid &= pd.to_numeric(df.cell_fraction, errors="coerce").between(.2, 1.000001)
+        if not df.building_count_est.gt(0).any():
+            raise ValueError("Tidak ada bangunan teramati. Periksa sumber data.")
         valid &= df.data_quality.eq("ok")
         valid &= pd.to_numeric(df.coverage_ratio, errors="coerce").between(.8, 1.000001)
         valid &= (df.population_est > 0) | (df.building_count_est > 0)
@@ -51,7 +55,7 @@ def analyze(frame, demo=False, k=None):
         raise ValueError("Data terlalu homogen untuk clustering.")
     fits, rows = {}, []
     for n in range(2, upper+1):
-        model = KMeans(n_clusters=n, random_state=42, n_init=20)
+        model = KMeans(n_clusters=n, random_state=42, n_init=20, tol=1e-8)
         labels = model.fit_predict(X)
         if not 2 <= len(np.unique(labels)) < len(X):
             continue
@@ -71,7 +75,7 @@ def analyze(frame, demo=False, k=None):
     df["market_score"] = np.nan
     score = sum(eligible[c].rank(method="average", pct=True) * w * 100 for c,w in weights.items())
     df.loc[valid,"market_score"] = score
-    df["status"] = np.where(valid,"eligible","data tidak cukup / tidak berpenghuni")
+    df["status"] = np.where(valid,"eligible","data tidak cukup / tanpa indikasi permukiman")
     profiles = df.loc[valid].groupby("cluster_id")[features].median()
     profiles["jumlah_area"] = df.loc[valid].groupby("cluster_id").size()
     return Result(df, metrics, profiles.reset_index(), k)
@@ -106,4 +110,13 @@ def rank(cells, distances=None, radius=3000., market_weight=.7):
     for i, idx in enumerate(ordered.index):
         df.loc[idx,"priority"] = ("Prioritas survei" if i < np.ceil(.2*n)
                                  else "Menengah" if i < np.ceil(.5*n) else "Rendah")
+    df["reason"] = df.status.copy()
+    for idx in ordered.index:
+        row = df.loc[idx]
+        details = f"Pasar {row.market_score:.1f}/100"
+        if idcol == "h3_id":
+            details += f", estimasi {row.population_est:.0f} jiwa, {row.building_count_est:.0f} bangunan"
+        if distances is not None:
+            details += f", aset {row.distance_m:.0f} m (kapasitas belum diperiksa)"
+        df.at[idx, "reason"] = details
     return df.sort_values("rank", na_position="last")

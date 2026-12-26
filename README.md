@@ -16,6 +16,7 @@ streamlit run app.py
 ```
 
 - Demo: 18 kecamatan, langsung tampil.
+- [Pilot Boyolali](docs/PILOT.md) tersedia bila snapshot audit lokal sudah dibuat. Matikan demo dan pilih pilot.
 - H3: peroleh dataset nyata, ikuti [panduan ingest dan audit](docs/DATA.md), nonaktifkan demo dan upload CSV hasil pipeline.
 - Greenfield: ranking pasar tanpa aset.
 - Existing-network: upload GeoJSON WGS84 berisi garis fiber dan/atau titik POP yang eligible, atur radius serta bobot.

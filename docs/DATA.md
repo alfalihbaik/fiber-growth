@@ -31,4 +31,4 @@ python -m fibergrowth.ingest --aoi data/raw/boyolali.geojson \
 
 Only GeoJSON network upload is supported initially; convert KMZ/KML via QGIS. Full H3 polygons are displayed/exported; metrics use clipped AOI and edge fraction, so boundary cells represent only their AOI intersection. Do not publish unverified datasets. No customer personal data necessary.
 
-Status: sources identified, raw downloads not bundled or validated. Commercial deployment blocked until data audit and operational acceptance tests.
+Status: [Pilot Boyolali](PILOT.md) memakai WorldPop dan OSM untuk audit lokal. BCB ditolak karena seluruh potongan bernilai nol. Belum disetujui untuk operasional.
