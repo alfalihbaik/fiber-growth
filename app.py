@@ -60,7 +60,7 @@ b.metric("Cluster snapshot",result.k)
 c.metric("Area layak diranking",int(shown.rank_score.notna().sum()))
 maptab, modeltab, datatab=st.tabs(["Peta & ranking","Evaluasi model","Data & export"])
 with maptab:
-    m=folium.Map(location=[-7.57,110.82],zoom_start=10,tiles="CartoDB positron")
+    m=folium.Map(location=[-7.57,110.82],zoom_start=10,tiles="OpenStreetMap")
     palette={"Prioritas survei":"#159465","Menengah":"#eab308","Rendah":"#f97316","di luar radius":"#a0a0a0"}
     if assets:
         folium.GeoJson(json.loads(assets.getvalue()),name="Jaringan eligible",style_function=lambda _:{"color":"#2563eb","weight":3}).add_to(m)
