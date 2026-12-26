@@ -1,0 +1,19 @@
+kode_kecamatan,kab_kota,kecamatan,lat,lon,kepadatan_penduduk,jumlah_kk,jumlah_bts,avg_download_mbps,ookla_tests
+337201,Kota Surakarta,Laweyan,-7.5655,110.7932,10400,29500,28,42.5,310
+337202,Kota Surakarta,Serengan,-7.5784,110.8185,13200,15800,18,38.2,195
+337203,Kota Surakarta,Pasar Kliwon,-7.5752,110.8315,16300,24100,22,36.8,240
+337204,Kota Surakarta,Jebres,-7.5582,110.8548,11200,44500,35,44.1,420
+337205,Kota Surakarta,Banjarsari,-7.5478,110.8225,11500,52300,41,46.0,510
+331109,Kab. Sukoharjo,Grogol,-7.6120,110.8130,4250,39800,32,39.4,380
+331110,Kab. Sukoharjo,Baki,-7.6035,110.7790,3420,23500,16,28.5,145
+331111,Kab. Sukoharjo,Gatak,-7.5960,110.7420,2680,17400,12,24.0,95
+331112,Kab. Sukoharjo,Kartasura,-7.5590,110.7425,5890,36200,29,35.6,340
+331108,Kab. Sukoharjo,Mojolaban,-7.5870,110.8730,2750,29100,19,27.3,160
+331104,Kab. Sukoharjo,Sukoharjo,-7.6820,110.8365,2150,31200,24,31.2,210
+331101,Kab. Sukoharjo,Weru,-7.7850,110.7680,1290,18600,9,16.4,42
+331102,Kab. Sukoharjo,Bulu,-7.7720,110.8310,820,12400,7,14.8,28
+331309,Kab. Karanganyar,Colomadu,-7.5305,110.7610,4850,24600,21,37.1,265
+331312,Kab. Karanganyar,Jaten,-7.5710,110.8965,3320,27800,20,30.4,190
+331308,Kab. Karanganyar,Karanganyar,-7.5975,110.9505,1980,28900,25,33.0,225
+331311,Kab. Karanganyar,Gondangrejo,-7.4850,110.8370,1520,26400,14,22.1,88
+331305,Kab. Karanganyar,Tawangmangu,-7.6655,111.1320,680,14800,11,18.5,64
