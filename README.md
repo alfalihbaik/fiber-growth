@@ -22,11 +22,15 @@ streamlit run app.py
 - Filter peta tidak mengubah clustering snapshot atau ranking global.
 - Export CSV/Excel dan GeoJSON (mode H3).
 
+Alternatif untuk demo lokal: `docker compose up --build` (akses http://localhost:8501). Container ini bukan deployment production dan belum menyediakan database atau autentikasi.
+
 ## Cek algoritma
 
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+Test GIS dilewati bila dependensinya belum terpasang.
 
 Clustering menggunakan log1p, StandardScaler, K-Means, kandidat k=2..6 dan pemilihan baseline berdasarkan Silhouette/DBI. Ranking pasar terpisah dari cluster. Data hilang tidak diisi median. Peta dan ranking didasarkan pada snapshot, jarak jaringan adalah garis lurus.
 

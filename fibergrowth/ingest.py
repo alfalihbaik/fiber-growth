@@ -90,8 +90,8 @@ def build(aoi_path,pop_path,building_path,road_path):
             quality="ok" if coverage>=.8 and fraction>=.2 else "low"
             rows.append(dict(h3_id=key,lat=center.y,lon=center.x,area_km2=km2,
                              cell_fraction=fraction,population_est=n,building_count_est=b,
-                             population_density=n/km2 if pc>=.8 else np.nan,
-                             building_density=b/km2 if bc>=.8 else np.nan,
+                             population_density=n/(km2*pc) if pc>=.8 else np.nan,
+                             building_density=b/(km2*bc) if bc>=.8 else np.nan,
                              road_length_m=length,road_density=length/1000/km2,
                              coverage_ratio=coverage,data_quality=quality))
     if not rows: raise ValueError("No cells produced.")
