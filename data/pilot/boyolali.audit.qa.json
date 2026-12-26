@@ -1,0 +1,54 @@
+{
+  "manifest": {
+    "roads": {
+      "source_url": "https://download.geofabrik.de/asia/indonesia.html",
+      "version": "2026-12-01T20:58:13Z",
+      "license": "ODbL 1.0 \u00a9 OpenStreetMap contributors",
+      "original_sha256": "66ce4b374849943ba57cc080dd4c57e695b4e68260e2bcb49cfa279d8a3a9b4c",
+      "approved": false,
+      "sha256": "e16409e06a2e861f779fb9ac0cedc366110860b32f91270e8b519691cdac32b0"
+    },
+    "aoi": {
+      "source_url": "https://download.geofabrik.de/asia/indonesia.html",
+      "version": "2026-12-01T20:58:13Z",
+      "license": "ODbL 1.0 \u00a9 OpenStreetMap contributors",
+      "original_sha256": "66ce4b374849943ba57cc080dd4c57e695b4e68260e2bcb49cfa279d8a3a9b4c",
+      "approved": false,
+      "sha256": "e9b683182433fa89e9e8fd537be55715ae2560d181d6c5be6af6bba11fb2be41"
+    },
+    "population": {
+      "source_url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IDN/v1/100m/constrained/idn_pop_2025_CN_100m_R2025A_v1.tif",
+      "version": "2025 R2025A alpha v1",
+      "license": "WorldPop CC BY 4.0 (review exceptions)",
+      "original_sha256": "b428a90c3cd2b74b515becd6ad089a0212398636165ed3837a637c6f7e6a9a30",
+      "sha256": "03a12e175cd43385939e06453869707a8aed78b9b21f1bf215c9bc656e151b00",
+      "approved": false
+    },
+    "buildings": {
+      "source_url": "https://download.geofabrik.de/asia/indonesia.html",
+      "version": "2026-12-01T20:58:13Z",
+      "license": "ODbL 1.0 \u00a9 OpenStreetMap contributors",
+      "original_sha256": "66ce4b374849943ba57cc080dd4c57e695b4e68260e2bcb49cfa279d8a3a9b4c",
+      "approved": false,
+      "sha256": "0b07af6e25ead17d01b2308ad4ea84d891539d65ce015d7e5c3dabbf7514dcf8",
+      "method": "osm_point_on_surface"
+    }
+  },
+  "audit_only": true,
+  "cells": 1787,
+  "eligible": 803,
+  "low_coverage": 838,
+  "edge": 126,
+  "no_roads": 234,
+  "population": {
+    "total": 1129201.3248096686,
+    "pixel_center": 1129089.9184882145,
+    "missing": 127,
+    "within_tolerance": true
+  },
+  "buildings": {
+    "mapped": 162467,
+    "unobserved": 472
+  },
+  "snapshot_sha256": "fe9eb28751ad88a02c4c7342ee84e4afa84f09a62b3c7dd7226fe9e269af6459"
+}

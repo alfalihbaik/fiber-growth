@@ -21,7 +21,7 @@ Buka [localhost:8501](http://localhost:8501). Alternatif untuk demo lokal, jalan
 
 ### Mencoba analisis
 
-1. **Pilih data.** Mode demo UAS langsung menampilkan 18 kecamatan dengan angka contoh. Untuk data aktual, ikuti [langkah reproduksi Boyolali](docs/PILOT.md), matikan mode demo, lalu pilih **Pilot Boyolali · audit lokal**. Untuk wilayah lain dalam cakupan pilot, unggah CSV H3 hasil [pipeline](docs/DATA.md). Data mentah dan hasil pemrosesan lokal tidak disertakan dalam Git.
+1. **Pilih sumber data.** Di Streamlit Cloud maupun lokal, pilih **Pilot Boyolali (H3)** untuk langsung melihat 1.787 sel tanpa unggahan. [CSV dan laporan QA](data/pilot/) tersedia di repository. Pilih **Demo UAS (18 kecamatan)** untuk data contoh atau **Unggah CSV H3** untuk hasil [pipeline sendiri](docs/DATA.md). Data mentah dan hasil kerja di `data/processed/` tetap di luar Git.
 2. **Pilih mode.** Gunakan **Greenfield** untuk melihat potensi pasar tanpa aset. Untuk **Existing-network**, unggah GeoJSON WGS84 yang memuat jalur fiber atau titik POP/OLT yang boleh dipertimbangkan. Atur radius dan bobot pasar.
 3. **Tinjau hasil.** Buka **Peta & ranking** untuk melihat lokasi dan alasan peringkat. Tab **Evaluasi model** menampilkan metrik dan profil cluster. Filter hanya mengubah tampilan dan baris yang diekspor. Model dan peringkat global tetap mengacu pada data lengkap yang dianalisis.
 4. **Ekspor hasil.** Di tab **Data & export**, unduh CSV, Excel, atau GeoJSON khusus mode H3.

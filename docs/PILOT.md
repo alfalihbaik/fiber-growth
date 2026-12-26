@@ -1,8 +1,7 @@
 # Audit Boyolali · 26 Desember 2026
 
 **Demo lokal dengan data aktual. Belum disetujui untuk keputusan ISP.**
-Buka http://localhost:8501, matikan Mode demo UAS, pilih Pilot Boyolali · audit lokal.
-Jika belum ada snapshot, ikuti langkah di bawah. Saat mencobanya di Safari, filter terakhir hanya menampilkan 803 sel yang diranking. Tambahkan kembali kategori data tidak cukup untuk melihat seluruh wilayah.
+Pilih **Pilot Boyolali (H3)** di menu **Sumber data**. Aplikasi memeriksa SHA256 [CSV bawaan](../data/pilot/) terhadap laporan QA sebelum memuatnya. Untuk menguji hasil ingest baru, pilih **Unggah CSV H3** dan gunakan CSV dari `data/processed/`.
 
 ## Sumber dan keputusan
 

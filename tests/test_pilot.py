@@ -91,10 +91,10 @@ class Pilot(unittest.TestCase):
             if label.startswith('CSV'):
                 return io.BytesIO(self.frame.to_csv(index=False).encode())
             return io.BytesIO(asset(110.62, -7.52))
-        with patch('streamlit.file_uploader', side_effect=upload), patch('streamlit.checkbox', return_value=False):
+        with patch('streamlit.file_uploader', side_effect=upload):
             app = AppTest.from_file('app.py', default_timeout=30).run()
             self.assertEqual(len(app.tabs), 3)
-            app.toggle[0].set_value(False).run()
+            app.selectbox[0].select('Unggah CSV H3').run()
             app.radio[0].set_value('Existing-network').run()
             self.assertFalse(app.exception or app.error)
             self.assertEqual(len(app.get('download_button')), 3)
@@ -104,3 +104,13 @@ class Pilot(unittest.TestCase):
             self.assertFalse(app.exception or app.error)
             selected = app.dataframe[0].value
             self.assertEqual(selected.h3_id.tolist(), full[full.priority == 'Prioritas survei'].h3_id.tolist())
+
+    def test_bundled_boyolali(self):
+        app = AppTest.from_file('app.py', default_timeout=45).run()
+        app.selectbox[0].select('Pilot Boyolali (H3)').run()
+        self.assertFalse(app.exception or app.error)
+        self.assertFalse(app.get('file_uploader'))
+        self.assertEqual([m.value for m in app.metric], ['1787', '2', '803'])
+        self.assertTrue(any('AUDIT' in w.value for w in app.warning))
+        app.selectbox[0].select('Demo UAS (18 kecamatan)').run()
+        self.assertEqual(app.metric[0].value, '18')

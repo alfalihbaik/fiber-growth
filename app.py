@@ -15,19 +15,31 @@ st.title("FiberGrowth — FTTH Expansion Intelligence")
 st.caption("Screening area untuk survei ekspansi; bukan desain jaringan atau prediksi pelanggan.")
 with st.sidebar:
     st.header("Snapshot data")
-    demo = st.toggle("Mode demo UAS (18 kecamatan)", value=True)
-    pilot = Path("data/processed/boyolali.audit.csv")
-    local = not demo and pilot.exists() and st.checkbox("Pilot Boyolali · audit lokal", value=True)
-    source = None if demo or local else st.file_uploader("CSV H3 hasil pipeline", type="csv")
-    if not demo and not local and source is None:
-        st.info("Siapkan dataset dengan python -m fibergrowth.ingest. Lihat docs/DATA.md.")
-        st.stop()
-    payload = Path("data/demo_kecamatan.csv").read_bytes() if demo else (pilot.read_bytes() if local else source.getvalue())
-    if local:
-        report = pilot.with_suffix(".qa.json")
-        if not report.exists() or json.loads(report.read_text()).get("snapshot_sha256") != hashlib.sha256(payload).hexdigest():
-            st.error("Snapshot tidak cocok dengan laporan QA. Jalankan ulang ingest.")
+    data_dir = Path(__file__).resolve().parent / "data"
+    dataset = st.selectbox("Sumber data", [
+        "Demo UAS (18 kecamatan)", "Pilot Boyolali (H3)", "Unggah CSV H3"
+    ])
+    demo = dataset == "Demo UAS (18 kecamatan)"
+    bundled = dataset == "Pilot Boyolali (H3)"
+    if demo:
+        payload = (data_dir / "demo_kecamatan.csv").read_bytes()
+    elif bundled:
+        pilot = data_dir / "pilot" / "boyolali.audit.csv"
+        try:
+            payload = pilot.read_bytes()
+            report = json.loads(pilot.with_suffix(".qa.json").read_text())
+            if (not isinstance(report, dict) or report.get("audit_only") is not True
+                    or report.get("snapshot_sha256") != hashlib.sha256(payload).hexdigest()):
+                raise ValueError("Invalid pilot")
+        except (OSError, ValueError):
+            st.error("CSV pilot atau laporan QA tidak tersedia atau tidak cocok. Pilih sumber data lain.")
             st.stop()
+    else:
+        source = st.file_uploader("CSV H3 hasil pipeline", type="csv")
+        if source is None:
+            st.info("Unggah hasil pipeline H3 atau pilih Pilot Boyolali untuk mencoba data bawaan.")
+            st.stop()
+        payload = source.getvalue()
     st.caption("Snapshot SHA256: "+hashlib.sha256(payload).hexdigest()[:16])
     mode=st.radio("Mode analisis", ["Greenfield","Existing-network"])
     assets=None
@@ -42,8 +54,8 @@ with st.sidebar:
             st.stop()
 if demo:
     st.warning("DEMO — angka contoh belum divalidasi; bukan data lapangan.")
-else:
-    if not local: st.info("Data unggahan belum otomatis disertifikasi. Periksa sumber, izin dan laporan QA pipeline.")
+elif not bundled:
+    st.info("Data unggahan belum otomatis disertifikasi. Periksa sumber, izin dan laporan QA pipeline.")
 @st.cache_data
 def fit_snapshot(payload,demo):
     frame = pd.read_csv(io.BytesIO(payload), dtype={"h3_id":str,"kode_kecamatan":str})
@@ -55,10 +67,10 @@ def fit_snapshot(payload,demo):
     return analyze(frame, demo=demo)
 try:
     result=fit_snapshot(payload,demo)
-    if local or ("audit_only" in result.cells and result.cells.audit_only.astype(str).str.lower().ne("false").any()):
+    if bundled or ("audit_only" in result.cells and result.cells.audit_only.astype(str).str.lower().ne("false").any()):
         st.warning("AUDIT • Belum untuk keputusan ISP. Cakupan bangunan belum terverifikasi.")
-        if local:
-            st.caption("WorldPop 2025 R2025A α · Batas, bangunan dan jalan © OpenStreetMap contributors, ODbL 01-12-2026. Sel tanpa bangunan terpetakan dikeluarkan.")
+        if bundled:
+            st.caption("[WorldPop 2025 R2025A α](https://doi.org/10.5258/SOTON/WP00839) · Batas, bangunan dan jalan © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), 01-12-2026 · [Data H3 dan lisensi ODbL](https://github.com/alfalihbaik/fiber-growth/tree/main/data/pilot). Sel tanpa bangunan terpetakan dikeluarkan.")
     distances=network_distances(result.cells,assets.getvalue()) if assets else None
     ranked=rank(result.cells,distances,radius,weight)
 except (ValueError,TypeError,KeyError,OSError) as e:
